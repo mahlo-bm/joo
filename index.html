@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Welcome Screen */
+        .welcome-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .welcome-card {
+            background: rgba(0, 0, 0, 0.88);
+            border-radius: 40px;
+            padding: 50px 80px;
+            text-align: center;
+            border: 3px solid linear-gradient(to right, #ffd700, #ffaa00);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: pulseBorder 1.5s infinite alternate;
+        }
+
+        @keyframes pulseBorder {
+            from { box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            to { box-shadow: 0 0 40px rgba(255, 215, 0, 0.9); }
+        }
+
+        .welcome-title {
+            font-size: 24px;
+            color: #ffd700;
+            font-weight: bold;
+            animation: glow 1.5s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 5px #ffd700; }
+            to { text-shadow: 0 0 20px #ffd700; }
+        }
+
+        .welcome-main {
+            font-size: 52px;
+            font-weight: 900;
+            color: white;
+            margin: 20px 0;
+        }
+
+        .welcome-sub {
+            font-size: 16px;
+            color: #ccc;
+            margin: 10px 0;
+        }
+
+        .enter-btn {
+            background: linear-gradient(to right, #ffd700, #ffaa00);
+            color: #0d47a1;
+            font-weight: bold;
+            padding: 14px 50px;
+            border: none;
+            border-radius: 35px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .enter-btn:hover {
+            transform: scale(1.05);
+            background: linear-gradient(to right, #ffaa00, #ff8800);
+            padding: 16px 55px;
+            font-size: 18px;
+        }
+
+        /* Main App */
+        .app-container {
+            display: none;
+        }
+
+        /* Menu Bar */
+        .menu-bar {
+            background: #1a1a2e;
+            padding: 12px 20px;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #ffd700;
+        }
+
+        .menu-item {
+            color: white;
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .menu-item:hover {
+            background: #ffd700;
+            color: #1a1a2e;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 20px;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            cursor: pointer;
+            border-radius: 10px 10px 0 0;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 215, 0, 0.3);
+        }
+
+        .tab-btn.active {
+            background: #ffd700;
+            color: #1a1a2e;
+            font-weight: bold;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 15px;
+            margin: 20px;
+            min-height: 500px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-icon {
+            font-size: 48px;
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0d47a1;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .data-table th {
+            background: #0d47a1;
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .data-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        /* Forms */
+        .form-container {
+            background: #e3f2fd;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #0d47a1;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-primary {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+            transform: scale(1.02);
+        }
+
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-info {
+            background: #2196f3;
+            color: white;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            width: 150px;
+            height: 8px;
+            background: #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: #ffd700;
+            transition: width 0.3s;
+        }
+
+        /* Charts */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #0d47a1;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.9);
+            color: #ffd700;
+            padding: 8px 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            border-top: 1px solid #ffd700;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .page-btn {
+            padding: 8px 12px;
+            border: 1px solid #0d47a1;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .page-btn.active {
+            background: #0d47a1;
+            color: white;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ffd700;
+            border-radius: 4px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- Welcome Screen -->
+<div id="welcomeScreen" class="welcome-overlay">
+    <div class="welcome-card">
+        <div class="welcome-title">WELCOME TO</div>
+        <div class="welcome-main">VEHICLE<br>MANAGEMENT SYSTEM</div>
+        <div class="welcome-sub">Complete Vehicle Management Solution</div>
+        <div class="welcome-sub">Your Trusted Vehicle Management Partner</div>
+        <button class="enter-btn" onclick="enterSystem()">ENTER SYSTEM</button>
+    </div>
+</div>
+
+<!-- Main Application -->
+<div id="appContainer" class="app-container">
+    <!-- Menu Bar -->
+    <div class="menu-bar">
+        <div class="menu-item" onclick="showAbout()">ℹ️ About</div>
+        <div class="menu-item" onclick="refreshAllData()">🔄 Refresh</div>
+        <div class="menu-item" onclick="showReportDialog('Customer')">👥 Customer Report</div>
+        <div class="menu-item" onclick="showReportDialog('Vehicle')">🚗 Vehicle Report</div>
+        <div class="menu-item" onclick="showReportDialog('Service')">🔧 Service Report</div>
+        <div class="menu-item" onclick="showPoliceReportDialog()">🚔 Report to Police</div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+        <button class="tab-btn" onclick="switchTab('charts')">📈 Charts</button>
+        <button class="tab-btn" onclick="switchTab('customers')">👥 Customers</button>
+        <button class="tab-btn" onclick="switchTab('vehicles')">🚗 Vehicles</button>
+        <button class="tab-btn" onclick="switchTab('services')">🔧 Services</button>
+        <button class="tab-btn" onclick="switchTab('police')">👮 Police Reports</button>
+        <button class="tab-btn" onclick="switchTab('violations')">⚠️ Violations</button>
+        <button class="tab-btn" onclick="switchTab('insurance')">📋 Insurance</button>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="dashboardTab" class="tab-content active">
+        <h2 style="color: #0d47a1; margin-bottom: 20px;">Welcome to Vehicle Management System</h2>
+        <div id="statsGrid" class="stats-grid"></div>
+        <div class="form-container">
+            <h3>🔬 Polymorphism Demonstration</h3>
+            <div id="polyInfo" style="margin-top: 10px; font-size: 12px;"></div>
+        </div>
+    </div>
+
+    <!-- Charts Tab -->
+    <div id="chartsTab" class="tab-content">
+        <div class="charts-container">
+            <div class="chart-card">
+                <canvas id="vehiclePieChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <canvas id="serviceBarChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <canvas id="fineBarChart"></canvas>
+            </div>
+        </div>
+        <button class="btn btn-info" onclick="refreshCharts()" style="margin-top: 20px;">🔄 Refresh Charts</button>
+    </div>
+
+    <!-- Customers Tab -->
+    <div id="customersTab" class="tab-content">
+        <table id="customerTable" class="data-table">
+            <thead>
+                <tr><th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>License</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <div class="form-container">
+            <div class="form-grid">
+                <div class="form-group"><label>ID</label><input type="text" id="customerId" readonly></div>
+                <div class="form-group"><label>Name *</label><input type="text" id="customerName" placeholder="Full Name"></div>
+                <div class="form-group"><label>Phone *</label><input type="text" id="customerPhone" placeholder="+266XXXXXXXX"></div>
+                <div class="form-group"><label>Email *</label><input type="email" id="customerEmail" placeholder="email@gmail.com"></div>
+                <div class="form-group"><label>Address</label><input type="text" id="customerAddress" placeholder="Address"></div>
+                <div class="form-group"><label>License *</label><input type="text" id="customerLicense" placeholder="TM88"></div>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="addCustomer()">➕ ADD</button>
+                <button class="btn btn-info" onclick="updateCustomer()">✏️ UPDATE</button>
+                <button class="btn btn-danger" onclick="deleteCustomer()">🗑️ DELETE</button>
+                <button class="btn btn-warning" onclick="clearCustomerForm()">🗑️ CLEAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicles Tab -->
+    <div id="vehiclesTab" class="tab-content">
+        <table id="vehicleTable" class="data-table">
+            <thead><tr><th>ID</th><th>Registration</th><th>Make</th><th>Model</th><th>Year</th><th>Color</th><th>Customer ID</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <div class="form-container">
+            <div class="form-grid">
+                <div class="form-group"><label>ID</label><input type="text" id="vehicleId" readonly></div>
+                <div class="form-group"><label>Registration *</label><input type="text" id="vehicleReg" placeholder="ABC123"></div>
+                <div class="form-group"><label>Make *</label><input type="text" id="vehicleMake" placeholder="Toyota"></div>
+                <div class="form-group"><label>Model *</label><input type="text" id="vehicleModel" placeholder="Camry"></div>
+                <div class="form-group"><label>Year</label><input type="number" id="vehicleYear" placeholder="2024"></div>
+                <div class="form-group"><label>Color</label><input type="text" id="vehicleColor" placeholder="Silver"></div>
+                <div class="form-group"><label>Customer ID</label><input type="number" id="vehicleCustomerId" placeholder="Customer ID"></div>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="addVehicle()">➕ ADD</button>
+                <button class="btn btn-info" onclick="updateVehicle()">✏️ UPDATE</button>
+                <button class="btn btn-danger" onclick="deleteVehicle()">🗑️ DELETE</button>
+                <button class="btn btn-warning" onclick="clearVehicleForm()">🗑️ CLEAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services Tab -->
+    <div id="servicesTab" class="tab-content">
+        <table id="serviceTable" class="data-table">
+            <thead><tr><th>ID</th><th>Vehicle ID</th><th>Service Date</th><th>Service Type</th><th>Cost (M)</th><th>Mechanic</th></tr></thead>
+            <tbody></tbody>
+        </table>
+        <button class="btn btn-primary" onclick="showAddServiceDialog()" style="margin-top: 20px;">➕ Add Service Record</button>
+    </div>
+
+    <!-- Police Reports Tab -->
+    <div id="policeTab" class="tab-content">
+        <table id="policeTable" class="data-table">
+            <thead><tr><th>ID</th><th>Vehicle ID</th><th>Report Date</th><th>Report Type</th><th>Officer</th><th>Location</th><th>Fine (M)</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Violations Tab -->
+    <div id="violationsTab" class="tab-content">
+        <table id="violationTable" class="data-table">
+            <thead><tr><th>ID</th><th>Vehicle ID</th><th>Violation Date</th><th>Violation Type</th><th>Fine (M)</th><th>Status</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Insurance Tab -->
+    <div id="insuranceTab" class="tab-content">
+        <table id="insuranceTable" class="data-table">
+            <thead><tr><th>ID</th><th>Vehicle ID</th><th>Policy #</th><th>Provider</th><th>Start Date</th><th>Status</th><th>Coverage (M)</th><th>Premium (M)</th></tr></thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <span id="statusLabel">✅ System Ready</span>
+        <span id="statsLabel">📊 Loading...</span>
+        <div class="progress-container" style="position: static; background: transparent; padding: 0;">
+            <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+            <span id="progressPercent">0%</span>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header" id="modalTitle"></div>
+        <div id="modalBody"></div>
+        <button class="btn btn-primary" onclick="closeModal()" style="margin-top: 20px;">Close</button>
+    </div>
+</div>
+
+<script>
+    // ==================== MOCK DATA (No Database) ====================
+    let customers = [
+        { id: 1, name: "Thato Moshe", phone: "+26657876576", email: "moshe@gmail.com", address: "Maseru 100", licenseNumber: "TM88" },
+        { id: 2, name: "Molise Molise", phone: "+26656789105", email: "molise@gmail.com", address: "Thuathe 233", licenseNumber: "MM66" },
+        { id: 3, name: "Bokang Mahlo", phone: "+26656789101", email: "mahlo@gmail.com", address: "Berea 200", licenseNumber: "BM88" },
+        { id: 4, name: "Lebohang Mofolo", phone: "+26658891234", email: "mofolo@gmail.com", address: "Maseru West", licenseNumber: "LM77" },
+        { id: 5, name: "Mpho Khaketla", phone: "+26659008765", email: "khaketla@gmail.com", address: "Leribe", licenseNumber: "MK55" }
+    ];
+
+    let vehicles = [
+        { id: 1, registrationNumber: "ABC123", make: "Toyota", model: "Camry", year: 2020, color: "Silver", customerId: 1 },
+        { id: 2, registrationNumber: "XYZ789", make: "Honda", model: "Civic", year: 2021, color: "Blue", customerId: 2 },
+        { id: 3, registrationNumber: "LMN456", make: "Ford", model: "Mustang", year: 2019, color: "Red", customerId: 3 },
+        { id: 4, registrationNumber: "PQR012", make: "Volkswagen", model: "Golf", year: 2022, color: "Black", customerId: 4 },
+        { id: 5, registrationNumber: "STU345", make: "Nissan", model: "Qashqai", year: 2021, color: "White", customerId: 5 }
+    ];
+
+    let services = [
+        { id: 1, vehicleId: 1, serviceDate: "2024-01-15", serviceType: "Oil Change", cost: 899.99, mechanicName: "Mantutu Tutu" },
+        { id: 2, vehicleId: 2, serviceDate: "2024-02-10", serviceType: "Brake Repair", cost: 2500.00, mechanicName: "Sihle Thuto" },
+        { id: 3, vehicleId: 3, serviceDate: "2024-03-05", serviceType: "Engine Tune-up", cost: 3500.00, mechanicName: "Neo Tholo" },
+        { id: 4, vehicleId: 4, serviceDate: "2024-01-20", serviceType: "Tire Rotation", cost: 450.00, mechanicName: "Lijong Fatshe" },
+        { id: 5, vehicleId: 5, serviceDate: "2024-02-25", serviceType: "Battery Replacement", cost: 1200.00, mechanicName: "Polo Polo" }
+    ];
+
+    let policeReports = [
+        { id: 1, vehicleId: 1, reportDate: "2024-01-20", reportType: "Speeding", officerName: "Officer Tutu", location: "Highway 101", fineAmount: 1500.00 },
+        { id: 2, vehicleId: 2, reportDate: "2024-02-15", reportType: "Parking Violation", officerName: "Officer Thuto", location: "City Center", fineAmount: 500.00 },
+        { id: 3, vehicleId: 3, reportDate: "2024-03-01", reportType: "Reckless Driving", officerName: "Officer Tholo", location: "Main Street", fineAmount: 2500.00 },
+        { id: 4, vehicleId: 4, reportDate: "2024-03-10", reportType: "Drunk Driving", officerName: "Officer Fatshe", location: "Highway 50", fineAmount: 5000.00 },
+        { id: 5, vehicleId: 5, reportDate: "2024-03-15", reportType: "No Insurance", officerName: "Officer Davis", location: "City Polo", fineAmount: 3000.00 }
+    ];
+
+    let violations = [
+        { id: 1, vehicleId: 1, violationDate: "2024-01-20", violationType: "Speeding", fineAmount: 1500.00, points: 3, status: "Paid" },
+        { id: 2, vehicleId: 2, violationDate: "2024-02-15", violationType: "No Seatbelt", fineAmount: 500.00, points: 1, status: "Pending" },
+        { id: 3, vehicleId: 3, violationDate: "2024-03-01", violationType: "Reckless Driving", fineAmount: 2500.00, points: 5, status: "Pending" },
+        { id: 4, vehicleId: 4, violationDate: "2024-03-10", violationType: "Drunk Driving", fineAmount: 5000.00, points: 8, status: "Pending" },
+        { id: 5, vehicleId: 5, violationDate: "2024-03-15", violationType: "No Insurance", fineAmount: 3000.00, points: 4, status: "Paid" }
+    ];
+
+    let insurance = [
+        { id: 1, vehicleId: 1, policyNumber: "POL001", provider: "State Farm", startDate: "2024-01-01", status: "Active", coverageAmount: 50000.00, premiumAmount: 12000.00 },
+        { id: 2, vehicleId: 2, policyNumber: "POL002", provider: "Liberty Mutual", startDate: "2024-02-01", status: "Active", coverageAmount: 45000.00, premiumAmount: 11000.00 },
+        { id: 3, vehicleId: 3, policyNumber: "POL003", provider: "Allstate", startDate: "2024-03-01", status: "Active", coverageAmount: 55000.00, premiumAmount: 13000.00 },
+        { id: 4, vehicleId: 4, policyNumber: "POL004", provider: "Progressive", startDate: "2024-01-15", status: "Expired", coverageAmount: 40000.00, premiumAmount: 10000.00 },
+        { id: 5, vehicleId: 5, policyNumber: "POL005", provider: "Geico", startDate: "2024-02-10", status: "Active", coverageAmount: 48000.00, premiumAmount: 11500.00 }
+    ];
+
+    let nextIds = {
+        customer: 6,
+        vehicle: 6,
+        service: 6,
+        police: 6,
+        violation: 6,
+        insurance: 6
+    };
+
+    let currentCustomerId = null;
+    let currentVehicleId = null;
+
+    let vehicleChart, serviceChart, fineChart;
+
+    // ==================== INITIALIZATION ====================
+    function enterSystem() {
+        document.getElementById('welcomeScreen').style.display = 'none';
+        document.getElementById('appContainer').style.display = 'block';
+        simulateLoading();
+        refreshAllData();
+        initCharts();
+        displayPolymorphism();
+    }
+
+    function simulateLoading() {
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 5;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressPercent').innerText = progress + '%';
+            if (progress >= 100) {
+                clearInterval(interval);
+                document.getElementById('statusLabel').innerHTML = '✅ System Ready';
+            }
+        }, 50);
+    }
+
+    function switchTab(tabName) {
+        const tabs = ['dashboard', 'charts', 'customers', 'vehicles', 'services', 'police', 'violations', 'insurance'];
+        tabs.forEach(tab => {
+            document.getElementById(tab + 'Tab').classList.remove('active');
+        });
+        document.getElementById(tabName + 'Tab').classList.add('active');
+
+        const btns = document.querySelectorAll('.tab-btn');
+        btns.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    // ==================== DASHBOARD ====================
+    function refreshStats() {
+        const stats = [
+            { icon: "👥", title: "Customers", value: customers.length },
+            { icon: "🚗", title: "Vehicles", value: vehicles.length },
+            { icon: "🔧", title: "Services", value: services.length },
+            { icon: "👮", title: "Reports", value: policeReports.length },
+            { icon: "⚠️", title: "Violations", value: violations.length },
+            { icon: "📋", title: "Insurance", value: insurance.length }
+        ];
+
+        const grid = document.getElementById('statsGrid');
+        grid.innerHTML = stats.map(stat => `
+            <div class="stat-card">
+                <div class="stat-icon">${stat.icon}</div>
+                <div class="stat-title">${stat.title}</div>
+                <div class="stat-value">${stat.value}</div>
+            </div>
+        `).join('');
+
+        document.getElementById('statsLabel').innerHTML = `📊 Customers: ${customers.length} | Vehicles: ${vehicles.length}`;
+    }
+
+    function displayPolymorphism() {
+        const demoCustomers = customers.slice(0, 3);
+        const demoVehicles = vehicles.slice(0, 3);
+        const demoReports = policeReports.slice(0, 3);
+        
+        let html = '<div style="display: flex; flex-direction: column; gap: 5px;">';
+        demoCustomers.forEach(c => html += `<div>• Customer: ${c.name} (${c.email})</div>`);
+        demoVehicles.forEach(v => html += `<div>• Vehicle: ${v.registrationNumber} (${v.make} ${v.model})</div>`);
+        demoReports.forEach(r => html += `<div>• Police Report: ${r.reportType} - M${r.fineAmount}</div>`);
+        html += '</div>';
+        document.getElementById('polyInfo').innerHTML = html;
+    }
+
+    // ==================== CHARTS ====================
+    function initCharts() {
+        const ctx1 = document.getElementById('vehiclePieChart').getContext('2d');
+        const ctx2 = document.getElementById('serviceBarChart').getContext('2d');
+        const ctx3 = document.getElementById('fineBarChart').getContext('2d');
+
+        vehicleChart = new Chart(ctx1, { type: 'pie', data: { labels: [], datasets: [{ data: [], backgroundColor: ['#ff6384', '#36a2eb', '#ffce56', '#4bc0c0', '#9966ff'] }] } });
+        serviceChart = new Chart(ctx2, { type: 'bar', data: { labels: [], datasets: [{ label: 'Service Cost (M)', data: [], backgroundColor: '#36a2eb' }] } });
+        fineChart = new Chart(ctx3, { type: 'bar', data: { labels: [], datasets: [{ label: 'Fine Amount (M)', data: [], backgroundColor: '#ff6384' }] } });
+        
+        refreshCharts();
+    }
+
+    function refreshCharts() {
+        // Pie Chart - Vehicle Distribution
+        const makeCount = {};
+        vehicles.forEach(v => { makeCount[v.make] = (makeCount[v.make] || 0) + 1; });
+        vehicleChart.data.labels = Object.keys(makeCount);
+        vehicleChart.data.datasets[0].data = Object.values(makeCount);
+        vehicleChart.update();
+
+        // Bar Chart - Service Costs
+        serviceChart.data.labels = vehicles.map(v => v.registrationNumber);
+        const serviceCosts = vehicles.map(v => {
+            const service = services.find(s => s.vehicleId === v.id);
+            return service ? service.cost : 0;
+        });
+        serviceChart.data.datasets[0].data = serviceCosts;
+        serviceChart.update();
+
+        // Bar Chart - Fine Amounts
+        fineChart.data.labels = violations.map(v => v.violationType);
+        fineChart.data.datasets[0].data = violations.map(v => v.fineAmount);
+        fineChart.update();
+    }
+
+    // ==================== CUSTOMER CRUD ====================
+    function renderCustomers() {
+        const tbody = document.querySelector('#customerTable tbody');
+        tbody.innerHTML = customers.map(c => `
+            <tr onclick="selectCustomer(${c.id})" style="cursor:pointer">
+                <td>${c.id}</td><td>${c.name}</td><td>${c.phone}</td><td>${c.email}</td><td>${c.address}</td><td>${c.licenseNumber}</td>
+            </tr>
+        `).join('');
+        refreshStats();
+    }
+
+    function selectCustomer(id) {
+        const customer = customers.find(c => c.id === id);
+        if (customer) {
+            currentCustomerId = id;
+            document.getElementById('customerId').value = customer.id;
+            document.getElementById('customerName').value = customer.name;
+            document.getElementById('customerPhone').value = customer.phone;
+            document.getElementById('customerEmail').value = customer.email;
+            document.getElementById('customerAddress').value = customer.address;
+            document.getElementById('customerLicense').value = customer.licenseNumber;
+        }
+    }
+
+    function clearCustomerForm() {
+        currentCustomerId = null;
+        document.getElementById('customerId').value = '';
+        document.getElementById('customerName').value = '';
+        document.getElementById('customerPhone').value = '';
+        document.getElementById('customerEmail').value = '';
+        document.getElementById('customerAddress').value = '';
+        document.getElementById('customerLicense').value = '';
+    }
+
+    function addCustomer() {
+        const name = document.getElementById('customerName').value;
+        const phone = document.getElementById('customerPhone').value;
+        const email = document.getElementById('customerEmail').value;
+        const address = document.getElementById('customerAddress').value;
+        const license = document.getElementById('customerLicense').value;
+
+        if (!name || !phone || !email || !license) {
+            showAlert('Error', 'Please fill all required fields!');
+            return;
+        }
+
+        const newCustomer = {
+            id: nextIds.customer++,
+            name, phone, email, address, licenseNumber: license
+        };
+        customers.push(newCustomer);
+        renderCustomers();
+        clearCustomerForm();
+        showAlert('Success', 'Customer added successfully!');
+    }
+
+    function updateCustomer() {
+        if (!currentCustomerId) {
+            showAlert('Warning', 'Select a customer first!');
+            return;
+        }
+        const index = customers.findIndex(c => c.id === currentCustomerId);
+        if (index !== -1) {
+            customers[index] = {
+                ...customers[index],
+                name: document.getElementById('customerName').value,
+                phone: document.getElementById('customerPhone').value,
+                email: document.getElementById('customerEmail').value,
+                address: document.getElementById('customerAddress').value,
+                licenseNumber: document.getElementById('customerLicense').value
+            };
+            renderCustomers();
+            clearCustomerForm();
+            showAlert('Success', 'Customer updated successfully!');
+        }
+    }
+
+    function deleteCustomer() {
+        if (!currentCustomerId) {
+            showAlert('Warning', 'Select a customer first!');
+            return;
+        }
+        customers = customers.filter(c => c.id !== currentCustomerId);
+        renderCustomers();
+        clearCustomerForm();
+        showAlert('Success', 'Customer deleted successfully!');
+    }
+
+    // ==================== VEHICLE CRUD ====================
+    function renderVehicles() {
+        const tbody = document.querySelector('#vehicleTable tbody');
+        tbody.innerHTML = vehicles.map(v => `
+            <tr onclick="selectVehicle(${v.id})" style="cursor:pointer">
+                <td>${v.id}</td><td>${v.registrationNumber}</td><td>${v.make}</td><td>${v.model}</td><td>${v.year}</td><td>${v.color}</td><td>${v.customerId}</td>
+            </tr>
+        `).join('');
+        refreshStats();
+    }
+
+    function selectVehicle(id) {
+        const vehicle = vehicles.find(v => v.id === id);
+        if (vehicle) {
+            currentVehicleId = id;
+            document.getElementById('vehicleId').value = vehicle.id;
+            document.getElementById('vehicleReg').value = vehicle.registrationNumber;
+            document.getElementById('vehicleMake').value = vehicle.make;
+            document.getElementById('vehicleModel').value = vehicle.model;
+            document.getElementById('vehicleYear').value = vehicle.year;
+            document.getElementById('vehicleColor').value = vehicle.color;
+            document.getElementById('vehicleCustomerId').value = vehicle.customerId;
+        }
+    }
+
+    function clearVehicleForm() {
+        currentVehicleId = null;
+        document.getElementById('vehicleId').value = '';
+        document.getElementById('vehicleReg').value = '';
+        document.getElementById('vehicleMake').value = '';
+        document.getElementById('vehicleModel').value = '';
+        document.getElementById('vehicleYear').value = '';
+        document.getElementById('vehicleColor').value = '';
+        document.getElementById('vehicleCustomerId').value = '';
+    }
+
+    function addVehicle() {
+        const reg = document.getElementById('vehicleReg').value;
+        const make = document.getElementById('vehicleMake').value;
+        const model = document.getElementById('vehicleModel').value;
+        const year = parseInt(document.getElementById('vehicleYear').value) || 0;
+        const color = document.getElementById('vehicleColor').value;
+        const customerId = parseInt(document.getElementById('vehicleCustomerId').value) || 0;
+
+        if (!reg || !make || !model) {
+            showAlert('Error', 'Please fill required fields (Registration, Make, Model)!');
+            return;
+        }
+
+        const newVehicle = {
+            id: nextIds.vehicle++,
+            registrationNumber: reg, make, model, year, color, customerId
+        };
+        vehicles.push(newVehicle);
+        renderVehicles();
+        clearVehicleForm();
+        refreshCharts();
+        showAlert('Success', 'Vehicle added successfully!');
+    }
+
+    function updateVehicle() {
+        if (!currentVehicleId) {
+            showAlert('Warning', 'Select a vehicle first!');
+            return;
+        }
+        const index = vehicles.findIndex(v => v.id === currentVehicleId);
+        if (index !== -1) {
+            vehicles[index] = {
+                ...vehicles[index],
+                registrationNumber: document.getElementById('vehicleReg').value,
+                make: document.getElementById('vehicleMake').value,
+                model: document.getElementById('vehicleModel').value,
+                year: parseInt(document.getElementById('vehicleYear').value) || 0,
+                color: document.getElementById('vehicleColor').value,
+                customerId: parseInt(document.getElementById('vehicleCustomerId').value) || 0
+            };
+            renderVehicles();
+            clearVehicleForm();
+            refreshCharts();
+            showAlert('Success', 'Vehicle updated successfully!');
+        }
+    }
+
+    function deleteVehicle() {
+        if (!currentVehicleId) {
+            showAlert('Warning', 'Select a vehicle first!');
+            return;
+        }
+        vehicles = vehicles.filter(v => v.id !== currentVehicleId);
+        renderVehicles();
+        clearVehicleForm();
+        refreshCharts();
+        showAlert('Success', 'Vehicle deleted successfully!');
+    }
+
+    // ==================== SERVICE RENDER ====================
+    function renderServices() {
+        const tbody = document.querySelector('#serviceTable tbody');
+        tbody.innerHTML = services.map(s => `
+            <tr><td>${s.id}</td><td>${s.vehicleId}</td><td>${s.serviceDate}</td><td>${s.serviceType}</td><td>M${s.cost.toFixed(2)}</td><td>${s.mechanicName}</td></tr>
+        `).join('');
+        refreshStats();
+    }
+
+    function showAddServiceDialog() {
+        const vehiclesList = vehicles.map(v => `<option value="${v.id}">${v.registrationNumber}</option>`).join('');
+        document.getElementById('modalTitle').innerHTML = 'Add Service Record';
+        document.getElementById('modalBody').innerHTML = `
+            <div class="form-grid">
+                <div class="form-group"><label>Vehicle</label><select id="serviceVehicleId">${vehiclesList}</select></div>
+                <div class="form-group"><label>Service Date</label><input type="date" id="serviceDate" value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>Service Type</label><input type="text" id="serviceType" placeholder="Oil Change"></div>
+                <div class="form-group"><label>Cost (M)</label><input type="number" id="serviceCost" placeholder="0.00"></div>
+                <div class="form-group"><label>Mechanic Name</label><input type="text" id="serviceMechanic" placeholder="Mechanic Name"></div>
+            </div>
+            <button class="btn btn-primary" onclick="addService()">Submit</button>
+        `;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function addService() {
+        const newService = {
+            id: nextIds.service++,
+            vehicleId: parseInt(document.getElementById('serviceVehicleId').value),
+            serviceDate: document.getElementById('serviceDate').value,
+            serviceType: document.getElementById('serviceType').value,
+            cost: parseFloat(document.getElementById('serviceCost').value) || 0,
+            mechanicName: document.getElementById('serviceMechanic').value
+        };
+        services.push(newService);
+        renderServices();
+        closeModal();
+        showAlert('Success', 'Service record added!');
+    }
+
+    // ==================== POLICE RENDER ====================
+    function renderPoliceReports() {
+        const tbody = document.querySelector('#policeTable tbody');
+        tbody.innerHTML = policeReports.map(p => `
+            <tr><td>${p.id}</td><td>${p.vehicleId}</td><td>${p.reportDate}</td><td>${p.reportType}</td><td>${p.officerName}</td><td>${p.location}</td><td>M${p.fineAmount.toFixed(2)}</td></tr>
+        `).join('');
+        refreshStats();
+    }
+
+    function showPoliceReportDialog() {
+        const vehiclesList = vehicles.map(v => `<option value="${v.id}">${v.registrationNumber}</option>`).join('');
+        document.getElementById('modalTitle').innerHTML = 'File Police Report';
+        document.getElementById('modalBody').innerHTML = `
+            <div class="form-grid">
+                <div class="form-group"><label>Vehicle</label><select id="policeVehicleId">${vehiclesList}</select></div>
+                <div class="form-group"><label>Report Date</label><input type="date" id="policeDate" value="${new Date().toISOString().split('T')[0]}"></div>
+                <div class="form-group"><label>Report Type</label><input type="text" id="policeType" placeholder="Speeding, Accident"></div>
+                <div class="form-group"><label>Officer Name</label><input type="text" id="policeOfficer" placeholder="Officer Name"></div>
+                <div class="form-group"><label>Location</label><input type="text" id="policeLocation" placeholder="Location"></div>
+                <div class="form-group"><label>Fine Amount (M)</label><input type="number" id="policeFine" placeholder="0.00"></div>
+            </div>
+            <button class="btn btn-primary" onclick="addPoliceReport()">Submit Report</button>
+        `;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function addPoliceReport() {
+        const newReport = {
+            id: nextIds.police++,
+            vehicleId: parseInt(document.getElementById('policeVehicleId').value),
+            reportDate: document.getElementById('policeDate').value,
+            reportType: document.getElementById('policeType').value,
+            officerName: document.getElementById('policeOfficer').value,
+            location: document.getElementById('policeLocation').value,
+            fineAmount: parseFloat(document.getElementById('policeFine').value) || 0
+        };
+        policeReports.push(newReport);
+        renderPoliceReports();
+        closeModal();
+        showAlert('Success', 'Police report filed!');
+    }
+
+    // ==================== VIOLATIONS RENDER ====================
+    function renderViolations() {
+        const tbody = document.querySelector('#violationTable tbody');
+        tbody.innerHTML = violations.map(v => `
+            <tr><td>${v.id}</td><td>${v.vehicleId}</td><td>${v.violationDate}</td><td>${v.violationType}</td><td>M${v.fineAmount.toFixed(2)}</td><td>${v.status}</td></tr>
+        `).join('');
+        refreshStats();
+        refreshCharts();
+    }
+
+    // ==================== INSURANCE RENDER ====================
+    function renderInsurance() {
+        const tbody = document.querySelector('#insuranceTable tbody');
+        tbody.innerHTML = insurance.map(i => `
+            <tr><td>${i.id}</td><td>${i.vehicleId}</td><td>${i.policyNumber}</td><td>${i.provider}</td><td>${i.startDate}</td><td>${i.status}</td><td>M${i.coverageAmount.toFixed(2)}</td><td>M${i.premiumAmount.toFixed(2)}</td></tr>
+        `).join('');
+        refreshStats();
+    }
+
+    // ==================== REPORTS ====================
+    function showReportDialog(type) {
+        let content = '';
+        if (type === 'Customer') {
+            content = customers.map(c => `ID: ${c.id}\nName: ${c.name}\nPhone: ${c.phone}\nEmail: ${c.email}\nAddress: ${c.address}\nLicense: ${c.licenseNumber}\n-----------------------------------\n`).join('');
+        } else if (type === 'Vehicle') {
+            content = vehicles.map(v => `ID: ${v.id}\nRegistration: ${v.registrationNumber}\nMake: ${v.make}\nModel: ${v.model}\nYear: ${v.year}\nColor: ${v.color}\nCustomer ID: ${v.customerId}\n-----------------------------------\n`).join('');
+        } else if (type === 'Service') {
+            content = services.map(s => `ID: ${s.id}\nVehicle ID: ${s.vehicleId}\nDate: ${s.serviceDate}\nType: ${s.serviceType}\nCost: M${s.cost}\nMechanic: ${s.mechanicName}\n-----------------------------------\n`).join('');
+        }
+        
+        document.getElementById('modalTitle').innerHTML = `${type} Report`;
+        document.getElementById('modalBody').innerHTML = `<pre style="white-space: pre-wrap; font-family: monospace; font-size: 12px;">${content || 'No data available'}</pre>`;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function showAbout() {
+        document.getElementById('modalTitle').innerHTML = 'About System';
+        document.getElementById('modalBody').innerHTML = `
+            <h3>🚗 Vehicle Management System</h3>
+            <p><strong>Version:</strong> 1.0 (HTML/CSS/JS)</p>
+            <p><strong>Features:</strong></p>
+            <ul>
+                <li>✅ Full CRUD Operations</li>
+                <li>✅ Charts & Graphs</li>
+                <li>✅ Report Generation</li>
+                <li>✅ Polymorphism Demo</li>
+                <li>✅ Police Report Filing</li>
+                <li>✅ Progress Bar Animation</li>
+            </ul>
+            <p><strong>Currency:</strong> Lesotho Maloti (M)</p>
+            <p>© 2025 Vehicle Management System</p>
+        `;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function refreshAllData() {
+        renderCustomers();
+        renderVehicles();
+        renderServices();
+        renderPoliceReports();
+        renderViolations();
+        renderInsurance();
+        refreshStats();
+        refreshCharts();
+        displayPolymorphism();
+        showAlert('Success', 'All data refreshed!');
+    }
+
+    function showAlert(title, message) {
+        document.getElementById('modalTitle').innerHTML = title;
+        document.getElementById('modalBody').innerHTML = `<p>${message}</p>`;
+        document.getElementById('modal').style.display = 'flex';
+        setTimeout(() => closeModal(), 2000);
+    }
+
+    function closeModal() {
+        document.getElementById('modal').style.display = 'none';
+    }
+
+    // Initial render
+    renderCustomers();
+    renderVehicles();
+    renderServices();
+    renderPoliceReports();
+    renderViolations();
+    renderInsurance();
+    refreshStats();
+    displayPolymorphism();
+</script>
+</body>
+</html>
